@@ -1,0 +1,25 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://xqbepeevcfybqoowvvxp.supabase.co/functions/v1/lebenswerk; form-action 'none'; base-uri 'none'"><title>Money Chapters · Spielkonto löschen</title>
+<style>*{box-sizing:border-box}body{font:17px/1.5 system-ui;color:#162946;background:#eff5ff}main{max-width:620px;margin:6vh auto;background:white;border-radius:20px;padding:24px}h1{font-size:26px}input,button{display:block;width:100%;padding:14px;font:inherit;border:1px solid #d2e0fa;border-radius:14px;margin:14px 0}button{background:#94223b;color:white;cursor:pointer}button:disabled{opacity:.6}small{color:#40587e}</style></head>
+<body><main><b>MONEY CHAPTERS · FINANZSPIEL</b><h1>Spielkonto löschen</h1>
+<p>Damit löschst du deinen Online-Spielstand und dein Lernprofil endgültig. Lokale Spielstände auf Geräten bleiben erhalten. Ein kostenpflichtiges Abo kannst du im jeweiligen Store kündigen.</p>
+<p>In der App geht das unter Einstellungen → Spielkonto → Spielkonto löschen. Wenn du die App schon entfernt hast, kannst du hier deinen geheimen Spielcode verwenden.</p>
+<label>Spielcode<input id="code" type="password" maxlength="40" autocomplete="off"></label>
+<button id="erase">Spielkonto prüfen</button><p role="status" id="status"></p>
+<small>Dein Code geht ausschließlich an den Money Chapters-Dienst bei Supabase. Gib ihn niemals per E-Mail oder im Chat weiter. Ohne Zugriff auf den Code oder ein angemeldetes Gerät ist keine Zuordnung möglich.</small>
+</main><script>
+const field=document.querySelector('#code'),go=document.querySelector('#erase'),result=document.querySelector('#status')
+let version=0
+field.oninput=()=>{version=0;result.textContent='';go.textContent='Spielkonto prüfen'}
+go.onclick=async()=>{
+ const code=field.value.toUpperCase().replace(/[\s-]/g,'')
+ if(!/^[A-HJ-NP-Z2-9]{26}$/.test(code)){result.textContent='Prüfe deinen Spielcode.';return}
+ go.disabled=field.disabled=true
+ try{
+  const r=await fetch('https://xqbepeevcfybqoowvvxp.supabase.co/functions/v1/lebenswerk',{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json','apikey':'sb_publishable_zEkKfVR3mFl8_X83URikNw_AxJgpK-C'},body:JSON.stringify({code,version,action:version?'delete':'load'})})
+  if(!r.ok)throw Error()
+  if(version){field.value='';field.hidden=go.hidden=true;go.style.display=field.style.display='none';result.textContent='Dein Online-Spielkonto wurde gelöscht.'}
+  else {version=(await r.json()).version;result.textContent='Konto gefunden. Die Löschung kann nicht rückgängig gemacht werden.';go.textContent='Spielkonto endgültig löschen'}
+ }catch{field.oninput();result.textContent='Konto nicht erreichbar oder Spielstand geändert. Prüfe deinen Code und versuche es erneut.'}
+ finally{go.disabled=field.disabled=false}
+}
+</script></body></html>
